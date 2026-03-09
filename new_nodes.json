@@ -1,0 +1,122 @@
+[
+  {
+    "parameters": {
+      "method": "POST",
+      "url": "={{ $pageCount === 0 ? 'https://api.dropboxapi.com/2/files/list_folder' : 'https://api.dropboxapi.com/2/files/list_folder/continue' }}",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "=Bearer {{ $('Refresh Token').item.json.access_token }}"
+          },
+          {
+            "name": "Dropbox-API-Path-Root",
+            "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($pageCount === 0 ? { \"path\": \"/\" + $json[\"dropbox url\"], \"recursive\": true } : { \"cursor\": $response.body.cursor }) }}",
+      "paginate": true,
+      "paginationCompleteWhen": "={{ $response.body.has_more === false || !$response.body.has_more }}",
+      "options": {
+        "batching": {
+          "batch": {
+            "batchSize": 1,
+            "batchInterval": 1500
+          }
+        },
+        "pagination": {
+          "pagination": {
+            "parameters": {
+              "parameters": [
+                {
+                  "name": "dummy",
+                  "value": "1"
+                }
+              ]
+            },
+            "paginationCompleteWhen": "={{ $response.body.has_more === false || !$response.body.has_more }}"
+          }
+        }
+      }
+    },
+    "id": "aafebaca-6ab1-46cc-8cb9-511baf5c9beb",
+    "name": "List Dropbox Files1",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.3,
+    "position": [
+      -576,
+      2320
+    ]
+  },
+  {
+    "parameters": {
+      "method": "POST",
+      "url": "={{ $pageCount === 0 ? 'https://api.dropboxapi.com/2/files/list_folder' : 'https://api.dropboxapi.com/2/files/list_folder/continue' }}",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "=Bearer {{ $('Refresh Token').item.json.access_token }}"
+          },
+          {
+            "name": "Dropbox-API-Path-Root",
+            "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($pageCount === 0 ? { \"path\": \"/\" + $('clean up incoming dropbox url').first().json[\"dropbox url\"] + \"/IG Posts\", \"recursive\": true } : { \"cursor\": $response.body.cursor }) }}",
+      "paginate": true,
+      "paginationCompleteWhen": "={{ $response.body.has_more === false || !$response.body.has_more }}",
+      "options": {
+        "batching": {
+          "batch": {
+            "batchSize": 1,
+            "batchInterval": 1500
+          }
+        },
+        "pagination": {
+          "pagination": {
+            "parameters": {
+              "parameters": [
+                {
+                  "name": "dummy",
+                  "value": "1"
+                }
+              ]
+            },
+            "paginationCompleteWhen": "={{ $response.body.has_more === false || !$response.body.has_more }}"
+          }
+        }
+      }
+    },
+    "id": "85590a7c-89b3-4801-abd0-d7ca6b724693",
+    "name": "Scan IG Posts Folder",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.4,
+    "position": [
+      -464,
+      2128
+    ],
+    "onError": "continueRegularOutput"
+  },
+  {
+    "parameters": {
+      "jsCode": "// Get scan result (IG Posts folder listing, recursive) across all pages\nconst allScans = $input.all();\nlet igPostsEntries = [];\nfor (const scan of allScans) {\n  if (scan.json.entries) igPostsEntries = igPostsEntries.concat(scan.json.entries);\n}\n\n// Check for carousels\nlet hasCarousels = false;\nconst debugMatches = [];\n\nfor (const entry of igPostsEntries) {\n  const nameLow = (entry.name || '').toLowerCase();\n  const pathLow = (entry.path_display || entry.path_lower || '').toLowerCase();\n  if (nameLow.includes('carousel') || pathLow.includes('carousel')) {\n    hasCarousels = true;\n    debugMatches.push(entry.name || entry.path_display);\n  }\n}\n\n// Get original listing data across all pages\nconst allOriginalData = $('List Dropbox Files1').all();\nlet originalEntries = [];\nfor (const orig of allOriginalData) {\n  if (orig.json.entries) originalEntries = originalEntries.concat(orig.json.entries);\n}\n\n// MERGE: combine original entries + IG Posts entries (dedup by id)\nconst seenIds = new Set();\nconst mergedEntries = [];\n\nfor (const e of originalEntries) {\n  if (e.id && !seenIds.has(e.id)) {\n    mergedEntries.push(e);\n    seenIds.add(e.id);\n  } else if (!e.id) {\n    mergedEntries.push(e);\n  }\n}\n\nfor (const e of igPostsEntries) {\n  if (e.id && !seenIds.has(e.id)) {\n    mergedEntries.push(e);\n    seenIds.add(e.id);\n  } else if (!e.id) {\n    mergedEntries.push(e);\n  }\n}\n\n// Return merged data with carousel flag\nconst result = {\n  entries: mergedEntries,\n  has_carousels: hasCarousels,\n  debug_matches: debugMatches,\n  total_merged: mergedEntries.length,\n  original_count: originalEntries.length,\n  ig_posts_count: igPostsEntries.length\n};\n\nreturn { json: result };"
+    },
+    "id": "d41bbbbe-db62-4cac-995c-1ee49ddeabda",
+    "name": "Detect Carousels",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      -352,
+      2576
+    ]
+  }
+]

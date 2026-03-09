@@ -1,0 +1,2681 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "entries",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "5db04233-71c3-40c3-9fe0-8fe3d5b3ba3f",
+      "name": "Split Out",
+      "position": [
+        96,
+        2752
+      ],
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/list_shared_links",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').first().json.access_token }}"
+            },
+            {
+              "name": "Dropbox-API-Path-Root",
+              "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"path\": \"{{ $json.id }}\",\n  \"direct_only\": true\n}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "14c06f7e-1902-4dea-b0c4-b44ed2814fc5",
+      "name": "Dropbox auth passby",
+      "position": [
+        992,
+        2896
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $pageCount === 0 ? 'https://api.dropboxapi.com/2/files/list_folder' : 'https://api.dropboxapi.com/2/files/list_folder/continue' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').item.json.access_token }}"
+            },
+            {
+              "name": "Dropbox-API-Path-Root",
+              "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $pageCount === 0 ? { path: '/' + $('clean up incoming dropbox url').first().json['dropbox url'], recursive: true } : { cursor: $response.body.cursor } }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateBody",
+              "parameters": {
+                "parameters": []
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.has_more === false }}"
+            }
+          }
+        }
+      },
+      "id": "aafebaca-6ab1-46cc-8cb9-511baf5c9beb",
+      "name": "List Dropbox Files1",
+      "position": [
+        -576,
+        2320
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropbox.com/oauth2/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "refresh_token",
+              "value": "MJM0yvLfoQQAAAAAAAAAAaov3hT5HVNiJ-lKBFbJmi_ReH37Cq9Bs4gLRCacEuwc"
+            },
+            {
+              "name": "client_id",
+              "value": "tm2b4suru0coaau"
+            },
+            {
+              "name": "client_secret",
+              "value": "ru39r4mz9e5f6hh"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d5bf4a02-caf2-4ffa-a35f-33001304f048",
+      "name": "Refresh Token",
+      "position": [
+        -1024,
+        2320
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "AIzaSyAdhPktzCe0i0Wynn6xPLUMegdUZdHbEPg"
+            },
+            {
+              "name": "cx",
+              "value": "d063fff1e84954894"
+            },
+            {
+              "name": "q",
+              "value": "={{ \"top trending instagram reels audio \" + $today.format('MMMM yyyy') + \" for \" + $('On form submission').first().json['music vibes'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4fc46a6a-1fae-47f1-8e63-b41fec293042",
+      "name": "web search for current in use instagram audios",
+      "position": [
+        -1600,
+        2320
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "jsCode": "// --- CONFIGURATION ---\nconst warmUpConfig = [\n  { posts: 0 }, { posts: 0 }, { posts: 0 }, \n  { posts: 1, type: 'feed' }, { posts: 0 }, { posts: 1, type: 'feed' }, { posts: 0 }, \n  { posts: 1, type: 'feed' }, { posts: 0 }, { posts: 1, type: 'feed' }, \n  { posts: 1, type: 'reel' }, { posts: 1, type: 'reel' }, \n  { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }\n];\nconst regularDailyPosts = 3;\n\n// --- AUDIO ---\nlet audioList = [];\ntry {\n  const musicNode = $('format music library').first();\n  let rawText = '';\n  if (musicNode.json.content && musicNode.json.content.parts) {\n    rawText = musicNode.json.content.parts[0].text;\n  } else if (musicNode.json.output) {\n    rawText = musicNode.json.output;\n  } else if (musicNode.json.text) {\n    rawText = musicNode.json.text;\n  } else {\n    rawText = JSON.stringify(musicNode.json);\n  }\n  const match = rawText.match(/\\[[\\s\\S]*\\]/);\n  if (match) {\n    audioList = JSON.parse(match[0]);\n  }\n} catch (e) {\n  audioList = ['Trending Audio'];\n}\n\nlet audioIdx = 0;\nfunction getNextSong() {\n  if (!audioList || audioList.length === 0) return 'N/A';\n  const song = audioList[audioIdx % audioList.length];\n  audioIdx++;\n  if (typeof song === 'string') return song;\n  if (typeof song === 'object' && song !== null) return song.title || Object.values(song).join(' - ');\n  return String(song);\n}\n\n// --- FILE POOLS ---\nconst allFiles = $input.all();\nconst feedPool = [];\nconst reelPool = [];\nconst carousels = {};\n\nfor (const item of allFiles) {\n  const fd = item.json.entries ? item.json.entries : item.json;\n  const pathLow = (fd.path_display || fd.path_lower || '').toLowerCase();\n  const nameLow = (fd.name || '').toLowerCase();\n  const tag = fd['.tag'] || fd.type || '';\n\n  if (pathLow.includes('carousel')) {\n      const parts = (fd.path_display || '').split('/');\n      const carouselIndex = parts.findIndex(p => p.toLowerCase().includes('carousel'));\n      const folderPath = carouselIndex >= 0 ? parts.slice(0, carouselIndex + 1).join('/') : parts.slice(0, -1).join('/');\n      \n      if (!carousels[folderPath]) carousels[folderPath] = { items: [], folderData: null };\n      if (tag === 'folder') {\n        carousels[folderPath].folderData = fd;\n      } else if (nameLow.match(/\\.(jpg|jpeg|png|webp|heic)$/)) {\n        carousels[folderPath].items.push(fd);\n      }\n  } else {\n      if (tag === 'folder') continue; \n      \n      if (nameLow.match(/\\.(mp4|mov|m4v|webm)$/)) {\n        reelPool.push(fd);\n      } else if (nameLow.match(/\\.(jpg|jpeg|png|webp|heic)$/)) {\n        feedPool.push(fd);\n      }\n  }\n}\n\n// Add carousels to feedPool\nfor (const path in carousels) {\n  const c = carousels[path];\n  if (c.items.length > 0) {\n    c.items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));\n    const folderData = c.folderData || { name: path.split('/').pop(), path_display: path, id: c.items[0].id };\n    feedPool.push({\n      name: folderData.name,\n      path_display: folderData.path_display,\n      id: c.items[0].id, // The ID of the image, so downstream pulls the image\n      folder_id: folderData.id,\n      content_type: 'carousel',\n      '.tag': 'carousel'\n    });\n  }\n}\n\n// --- SCHEDULING ---\nconst out = [];\nlet day = 1;\n\nfunction calcTime(slot, total) {\n  if (total === 1) return '12:00 PM';\n  if (total === 2) return slot === 0 ? '10:00 AM' : '6:00 PM';\n  return slot === 0 ? '9:00 AM' : (slot === 1 ? '1:00 PM' : '5:00 PM');\n}\n\nfunction mkPost(fd, d, t, typ) {\n  return { json: {\n    name: fd.name,\n    path_display: fd.path_display,\n    id: fd.id,\n    folder_id: fd.folder_id || null,\n    fileName: fd.name,\n    plan_day: d,\n    plan_time: t,\n    content_type: typ,\n    suggested_audio: getNextSong()\n  }};\n}\n\nfor (const dc of warmUpConfig) {\n  if (dc.posts === 0) {\n    out.push({ json: { plan_day: day, plan_time: 'N/A', fileName: 'Rest Day', id: 'REST', suggested_audio: 'N/A' }});\n  } else {\n    for (let i = 0; i < dc.posts; i++) {\n      let fd = dc.type === 'feed' ? feedPool.shift() : reelPool.shift();\n      if (!fd) fd = dc.type === 'feed' ? reelPool.shift() : feedPool.shift();\n      if (fd) {\n        let typ = fd.content_type === 'carousel' ? 'carousel' : dc.type;\n        out.push(mkPost(fd, day, calcTime(i, dc.posts), typ));\n      } else {\n        out.push({ json: { plan_day: day, plan_time: 'N/A', fileName: 'No content available', id: 'EMPTY', suggested_audio: 'N/A' }});\n      }\n    }\n  }\n  day++;\n}\n\nwhile (feedPool.length > 0 || reelPool.length > 0) {\n  for (let i = 0; i < regularDailyPosts; i++) {\n    let fd = (i === 0 || i === 2) ? (reelPool.shift() || feedPool.shift()) : (feedPool.shift() || reelPool.shift());\n    if (fd) {\n      let typ = fd.content_type === 'carousel' ? 'carousel' : ((fd.name || '').match(/\\.(mp4|mov|m4v|webm)$/i) ? 'reel' : 'feed');\n      out.push(mkPost(fd, day, calcTime(i, regularDailyPosts), typ));\n    }\n  }\n  day++;\n  if (day > 365) break; \n}\n\nreturn out;"
+      },
+      "id": "7627b36b-4580-4684-8ecd-4913092959e9",
+      "name": "Scheduler logic",
+      "position": [
+        320,
+        2752
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Get the current items\nconst items = $input.all();\n\n// 2. REACH BACK to get the URL from the form\nconst formItem = $('On form submission').first(); \nconst rawUrl = formItem ? formItem.json[\"dropbox url\"] : \"\";\n\nreturn items.map((item) => {\n  if (rawUrl) {\n    try {\n      // 1. Clean the URL of junk (?dl=0, #, etc.)\n      const urlWithoutQuery = rawUrl.split('?')[0].split('#')[0];\n      \n      // 2. Decode special characters (User%20Name -> User Name)\n      const decodedUrl = decodeURIComponent(urlWithoutQuery);\n      const urlParts = decodedUrl.split(\"/\");\n\n      let cleanPath = \"\";\n\n      // 3. THE UNIVERSAL FIX\n      // In Dropbox links, the real path always starts after \"home\".\n      const homeIndex = urlParts.findIndex(part => part.toLowerCase() === \"home\");\n\n      if (homeIndex > -1) {\n         // Grab everything AFTER \"home\"\n         cleanPath = urlParts.slice(homeIndex + 1).join(\"/\");\n      } else {\n         // Fallback: If \"home\" isn't found (rare), try the old \"Instagram\" method\n         const instagramIndex = urlParts.findIndex(part => part.toLowerCase() === \"instagram\");\n         if (instagramIndex > 0) {\n             cleanPath = urlParts.slice(instagramIndex - 1).join(\"/\");\n         } else {\n             // Absolute panic mode: just take the last 4 segments\n             cleanPath = urlParts.slice(-4).join(\"/\");\n         }\n      }\n\n      // 4. Remove trailing slash if present\n      if (cleanPath.endsWith(\"/\")) {\n          cleanPath = cleanPath.slice(0, -1);\n      }\n\n      item.json['dropbox url'] = cleanPath;\n      \n    } catch (e) {\n      item.json['error'] = e.message;\n    }\n  }\n  return item;\n});"
+      },
+      "id": "84a0a7d4-e27a-4f72-842f-00ae48978972",
+      "name": "clean up incoming dropbox url",
+      "position": [
+        -800,
+        2320
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "dcb054e3-6a51-48b3-ab39-dbce6ea63e32",
+              "name": "Caption",
+              "type": "string",
+              "value": "=Rest Day - No Content Scheduled"
+            },
+            {
+              "id": "f5c509bb-3173-405e-a6f0-e1f785744d9a",
+              "name": "Audio",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "d24e4fce-f094-463d-9ad5-dd5ba5aa3194",
+              "name": "Location",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "2025c349-f258-4dd4-bc04-2eec4d622eef",
+              "name": "Overlay",
+              "type": "string",
+              "value": "=N/A"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87b995e3-8006-4a82-ac27-ba0676c2d1ba",
+      "name": "restday",
+      "position": [
+        2336,
+        2560
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3d257101-594c-4439-ad81-bf56531fdab1",
+              "leftValue": "={{ $json.plan_time }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "N/A"
+            }
+          ],
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "142ca233-b07c-4993-a8db-634fe6bc320d",
+      "name": "If1",
+      "position": [
+        768,
+        2848
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f49fd04c-a9c1-4cd5-9380-b94ee7f69fc4",
+      "name": "Loop Over Files",
+      "position": [
+        544,
+        2752
+      ],
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "text": "=**Analyze the attached video for an Instagram reel using the following parameters:**\n\n#1. Core Context**\n\n*Model Age:** `{{ $('On form submission').first().json.age }}`\n* **Model Tone:** `{{ $('On form submission').first().json['model tone'] }}`\n\n#2. Additional Context**\n\n* **Niche & Backstory:** `{{ $('On form submission').first().json['Niche and backstory'] }}`\n* **Target Audience:** `{{ $('On form submission').first().json['Model target audience'] }}`\n* **Location/Country:** `{{ $('On form submission').first().json['Country and location'] }}`\n* **File Format:** `{{ $('Loop Over Files').item.json.content_type }}`\n* **Assigned Audio:** `{{ $('Loop Over Files').item.json.suggested_audio }}`\n\n---\n\n#3. Content Style**\n\n> **Persona:** Write like a mega-influencer.\n> **Formatting:** Use lowercase only, 1-2 lines maximum.\n> **Vibe:** Teasing and confident.\n> **Engagement:** Talk directly to \"you.\" No hashtags.\n\n---\n\n#4. Mandatory Rules\n\n1.Audio:Output the **ASSIGNED AUDIO** exactly as provided.\n2.Reel Overlay:If the format is a **Reel**, write a high-impact hook.\nLogic Prioritize the visual content of the image first. Only factor in the Target Audience and Location if the image itself lacks sufficient context for a hook.\n\n\n3.Caption:Visual First,The current image takes precedence. Analyze what you see to generate the caption.\n*The caption must align with the **Model Tone** and model age.\nfor additional Context Use the Target Audience, niche and Location only as secondary guidance; the caption does not always have to explicitly mention them.\n\n\n4.Location Tag: Output a REAL physical location.\nIf the background shows a restaurant, shop, or church, identify a specific real-world equivalent in the provided city/country. Look for logos or landmarks in the image to be as specific as possible.\n\n\n\n---\n\n### **5. Output Format**\n\n**Output JSON only:**\n\n```json\n{\n  \"caption\": \"...\",\n  \"audio_suggestion\": \"...\",\n  \"location\": \"...\",\n  \"reel_overlay\": \"...\"\n}",
+        "videoUrls": "={{ $('Extract Share URL').first().json.shareUrl.trim().replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('dl=0', '').replace('raw=1', '') }}",
+        "options": {}
+      },
+      "id": "7824c2cc-9964-4cb0-8d74-ed235e9b607c",
+      "name": "Analyze video",
+      "position": [
+        2112,
+        2944
+      ],
+      "retryOnFail": true,
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rDqKcFMOHkZHuud4",
+          "name": "johnapikey"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "shareUrl",
+              "type": "string",
+              "value": "={{ $json.links ? $json.links[0].url : ($json.error ? $json.error.shared_link_already_exists.metadata.url : ($json.url ? $json.url : null)) }}\n"
+            },
+            {
+              "id": "id-2",
+              "name": "pathDisplay",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').item.json.path_display }}"
+            },
+            {
+              "id": "id-3",
+              "name": "fileName",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').item.json.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "64d9470b-48d5-4122-8413-a98869e3111d",
+      "name": "Extract Share URL",
+      "position": [
+        1664,
+        2896
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"path\": $('Loop Over Files').item.json.id } }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "101eedc9-073b-408f-8e1a-ce12edd38591",
+      "name": "Create New Share Link",
+      "position": [
+        1440,
+        2736
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.links && $json.links.length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "id": "a21b2e1d-236e-431b-a792-d4658c30e325",
+              "leftValue": "={{ $json.links[0].url }}",
+              "operator": {
+                "operation": "notContains",
+                "type": "string"
+              },
+              "rightValue": "/fo/"
+            }
+          ],
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "9bec536b-4e61-42e2-9ba9-e3939782affb",
+      "name": "Check if Link Exists",
+      "position": [
+        1216,
+        2896
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('On form submission').first().json['google sheets url'] }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh-9I6ZKDhDJzxdCCWwd23_c6SYk4nZQs9mWP4cVjbA/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "convertFieldsToString": false,
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Day",
+              "id": "Day",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Time",
+              "id": "Time",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Link To Content",
+              "id": "Link To Content",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Caption",
+              "id": "Caption",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Audio",
+              "id": "Audio",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Location",
+              "id": "Location",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Overlay",
+              "id": "Overlay",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "\"Link To Content\"": "={{ $json['Link To Content'] }}",
+            "Audio": "={{ $json.Audio }}",
+            "Caption": "={{ $json.Caption }}",
+            "Day": "={{ $json.Day }}",
+            "Location": "={{ $json.Location }}",
+            "Overlay": "={{ $json.Overlay }}",
+            "Time": "={{ $json.Time }}"
+          }
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "350adb6e-6f4e-4e41-9c14-8e875092cb7e",
+      "name": "Append to Google Sheets",
+      "position": [
+        2560,
+        2944
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IfG4hO24BBBvmog0",
+          "name": "ivorgooglesheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').item.json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').item.json.plan_time }}"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "={{ $('Extract Share URL').first().json.shareUrl }}"
+            },
+            {
+              "id": "dcb054e3-6a51-48b3-ab39-dbce6ea63e32",
+              "name": "Caption",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).caption }}"
+            },
+            {
+              "id": "f5c509bb-3173-405e-a6f0-e1f785744d9a",
+              "name": "Audio",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).audio_suggestion }}"
+            },
+            {
+              "id": "d24e4fce-f094-463d-9ad5-dd5ba5aa3194",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).location }}"
+            },
+            {
+              "id": "2025c349-f258-4dd4-bc04-2eec4d622eef",
+              "name": "Overlay",
+              "type": "string",
+              "value": "=N/A"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "18a587ac-050d-4f55-bbb3-1ae5336db9b7",
+      "name": "Format Data for Sheets",
+      "position": [
+        2336,
+        2752
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=**Analyze the attached image for an Instagram post using the following parameters:**\n\n#1. Core Context**\n\n*Model Age:** `{{ $('On form submission').first().json.age }}`\n* **Model Tone:** `{{ $('On form submission').first().json['model tone'] }}`\n\n#2. Additional Context**\n\n* **Niche & Backstory:** `{{ $('On form submission').first().json['Niche and backstory'] }}`\n* **Target Audience:** `{{ $('On form submission').first().json['Model target audience'] }}`\n* **Location/Country:** `{{ $('On form submission').first().json['Country and location'] }}`\n* **File Format:** `{{ $('Loop Over Files').item.json.content_type }}`\n* **Assigned Audio:** `{{ $('Loop Over Files').item.json.suggested_audio }}`\n\n---\n\n#3. Content Style**\n\n> **Persona:** Write like a mega-influencer.\n> **Formatting:** Use lowercase only, 1-2 lines maximum.\n> **Vibe:** Teasing and confident.\n> **Engagement:** Talk directly to \"you.\" No hashtags.\n\n---\n\n#4. Mandatory Rules\n\n1.Audio:Output the **ASSIGNED AUDIO** exactly as provided.\n2.Reel Overlay:If the format is a **Reel**, write a high-impact hook.\nIf it is a **Feed** post, output `N/A`.\n\n\n3.Caption:Visual First,The current image takes precedence. Analyze what you see to generate the caption.\n*The caption must align with the **Model Tone** and model age.\nfor additional Context Use the Target Audience, niche and Location only as secondary guidance; the caption does not always have to explicitly mention them.\n\n\n4.Location Tag: Output a REAL physical location.\nIf the background shows a restaurant, shop, or church, identify a specific real-world equivalent in the provided city/country. Look for logos or landmarks in the image to be as specific as possible.\n\n\n\n---\n\n### **5. Output Format**\n\n**Output JSON only:**\n\n```json\n{\n  \"caption\": \"...\",\n  \"audio_suggestion\": \"...\",\n  \"location\": \"...\",\n  \"reel_overlay\": \"...\"\n}",
+        "imageUrls": "={{ $('Extract Share URL').first().json.shareUrl.trim().replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('dl=0', '').replace('raw=1', '') }}",
+        "options": {}
+      },
+      "id": "afd99ea7-1284-422b-85e5-bac96cfd655c",
+      "name": "Analyze Image with Gemini",
+      "position": [
+        2112,
+        2752
+      ],
+      "retryOnFail": true,
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rDqKcFMOHkZHuud4",
+          "name": "johnapikey"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').first().json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "={{ $('Loop Over Files').first().json.plan_time }}"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "={{ $('Extract Share URL').first().json.shareUrl.trim() }}"
+            },
+            {
+              "id": "dcb054e3-6a51-48b3-ab39-dbce6ea63e32",
+              "name": "Caption",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).caption }}"
+            },
+            {
+              "id": "f5c509bb-3173-405e-a6f0-e1f785744d9a",
+              "name": "Audio",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).audio_suggestion }}"
+            },
+            {
+              "id": "d24e4fce-f094-463d-9ad5-dd5ba5aa3194",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).location }}"
+            },
+            {
+              "id": "2025c349-f258-4dd4-bc04-2eec4d622eef",
+              "name": "Overlay",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, \"\").trim()).reel_overlay }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cfc55da6-99a3-4c26-8c98-f078fe218236",
+      "name": "Format video Data",
+      "position": [
+        2336,
+        2944
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analyze the following web search results and extract a list of 100 specific, highly usable song titles that fit the vibe: {{ $('On form submission').first().json['music vibes'] }}.\n\nRULES:\n1. NO DUPLICATES: Every single song in the list of 100 MUST be completely unique. Do not repeat any track or artist combination.\n2. Discard generic titles like \"Top hits 2026\" or \"Trending Audio\". Only output actual song names + artist (e.g., \"Paint The Town Red - Doja Cat\").\n3. If the search results don't contain enough valid songs, generate your own fitting trending track names to reach exactly 100.\n4. Output strictly as a valid JSON array of strings. Do not include markdown formatting like ```json.\n\nSearch Results:\n{{ $('web search for current in use instagram audios').first().json.items.map(i => i.title + \" \" + i.snippet).join(\"\\n\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a885555e-0c6a-4157-ba47-2a81957e54d7",
+      "name": "format music library",
+      "position": [
+        -1376,
+        2320
+      ],
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rDqKcFMOHkZHuud4",
+          "name": "johnapikey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "bdc5d6ef-23a3-450a-9579-0eff85aed435",
+              "leftValue": "={{ $json.fileName.toLowerCase() }}",
+              "rightValue": ".*\\.(jpg|jpeg|png|webp|heic)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1888,
+        2896
+      ],
+      "id": "df462f7b-37bd-4395-884e-4c4b7481e19d",
+      "name": "If image or video"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "processed folders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now }}",
+            "dropbox folder name": "={{ $('On form submission').first().json['dropbox url'] }}",
+            "model name": "={{ $('On form submission').first().json['what\\'s your model name'] }}'s",
+            "googlesheet link": "={{ $('On form submission').first().json['google sheets url'] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dropbox folder name",
+              "displayName": "dropbox folder name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "model name",
+              "displayName": "model name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "googlesheet link",
+              "displayName": "googlesheet link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "6f98a4bc-0bd1-4920-9110-2a4dd3e55915",
+      "name": "Log Processed Folder",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        2400
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kU9ZF6m3ChaqZcT9",
+          "name": "ImagineED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').first().json.Email }}",
+        "subject": "AI Content Plan is Ready! \ud83d\ude80",
+        "message": "=Hey {{ $('On form submission').first().json[\"what's your model name\"] }}'s,AI content plan is complete.  We have your media and organized and scheduled based on the \"{{ $('On form submission').first().json[\"model tone\"] }}\" tone you selected.  \ud83d\udcc2 Access your Content Planner here:** {{ $('On form submission').first().json[\"google sheets url\"] }}  Ensure posting!",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "executeOnce": true,
+      "id": "e7ca9cbc-ee83-478e-b1dc-004f13e6b1b1",
+      "name": "Send a done notifying message",
+      "position": [
+        992,
+        2400
+      ],
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "webhookId": "17972ecf-2d5f-459d-a774-b432557d571f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1z0oGc9mAfkQtj3K",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "processed folders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "dropbox folder name",
+              "lookupValue": "={{ $json['dropbox url'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8cc5ca9b-21f6-4de8-b871-cd5f5c7d5063",
+      "name": "Lookup Processed Folders",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2048,
+        2224
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kU9ZF6m3ChaqZcT9",
+          "name": "ImagineED"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.row_number }}",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "46a6e974-67a4-4bbb-bd0a-89071cf8ac12",
+      "name": "If Already Processed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1824,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').first().json.Email }}",
+        "subject": "This folder has already been processed! \ud83d\udccb",
+        "message": "=Hey model {{ $('On form submission').first().json['what\\'s your model name'] }}, already exists as {{ $json['model name'] }}.\n\nmeaning the Content plan has already been processed, on {{ $json.date }} for the same dropbox folder .\n\n\ud83d\udcca the existing content plan is here: {{ $json['googlesheet link'] }}\n\nNo need to re-run \u2014 your results are already in the sheet above!\n\nCheers \ud83d\udc4d,",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b93a4867-e01d-4f50-89f8-5337983e57f5",
+      "name": "Send Duplicate Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1600,
+        2128
+      ],
+      "webhookId": "cff742c5-fd4e-466e-ac50-369cbf07ac99",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1z0oGc9mAfkQtj3K",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a5225da9-9ce1-42ee-804c-cf08a28a480c",
+              "leftValue": "={{ $json.has_carousels }}",
+              "rightValue": "carousel_",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ce32f96f-a1dd-49fd-bd59-bd336fdb2b4d",
+      "name": "Check for Carousels",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        2320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "shareUrl",
+              "type": "string",
+              "value": "={{ $json.links ? $json.links[0].url : ($json.error ? $json.error.shared_link_already_exists.metadata.url : ($json.url ? $json.url : null)) }}"
+            },
+            {
+              "id": "id-2",
+              "name": "pathDisplay",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.path_display }}"
+            },
+            {
+              "id": "id-3",
+              "name": "fileName",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.fileName }}"
+            },
+            {
+              "id": "id-4",
+              "name": "contentType",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.content_type }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cf4c745-cfeb-4d86-bc15-ecc0b39a52a5",
+      "name": "Extract Share URL (Carousel)",
+      "position": [
+        1888,
+        2080
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "entries",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "113ccbf6-b9f0-4fd2-ad0d-17d0a0227890",
+      "name": "Split Out (Carousel)",
+      "position": [
+        96,
+        1920
+      ],
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('On form submission').first().json['google sheets url'] }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mh-9I6ZKDhDJzxdCCWwd23_c6SYk4nZQs9mWP4cVjbA/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "convertFieldsToString": false,
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Day",
+              "id": "Day",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Time",
+              "id": "Time",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Link To Content",
+              "id": "Link To Content",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Caption",
+              "id": "Caption",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Audio",
+              "id": "Audio",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Location",
+              "id": "Location",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Overlay",
+              "id": "Overlay",
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "\"Link To Content\"": "={{ $json['Link To Content'] }}",
+            "Audio": "={{ $json.Audio }}",
+            "Caption": "={{ $json.Caption }}",
+            "Day": "={{ $json.Day }}",
+            "Location": "={{ $json.Location }}",
+            "Overlay": "={{ $json.Overlay }}",
+            "Time": "={{ $json.Time }}"
+          }
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "bb03eda3-55ae-4024-ae22-6b881a400611",
+      "name": "Append to Google Sheets (Carousel)",
+      "position": [
+        3232,
+        1984
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IfG4hO24BBBvmog0",
+          "name": "ivorgooglesheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "processed folders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit?usp=drivesdk",
+          "mode": "list",
+          "value": "116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/116pxKYVhtvLy_gh2-139pSZ_jHbiK8AROXHQaOKnvOA/edit#gid=0",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now }}",
+            "dropbox folder name": "={{ $('On form submission').first().json['dropbox url'] }}",
+            "model name": "={{ $('On form submission').first().json['what\\'s your model name'] }}'s",
+            "googlesheet link": "={{ $('On form submission').first().json['google sheets url'] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dropbox folder name",
+              "displayName": "dropbox folder name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "model name",
+              "displayName": "model name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "googlesheet link",
+              "displayName": "googlesheet link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "a9a411fe-8f72-4105-9344-e2af2a0a216b",
+      "name": "Log Processed Folder (Carousel)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        1552
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kU9ZF6m3ChaqZcT9",
+          "name": "ImagineED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_time }}"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "={{ $('Extract Share URL (Carousel)').first().json.shareUrl }}"
+            },
+            {
+              "id": "id-5",
+              "name": "Caption",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '').trim()).caption }}"
+            },
+            {
+              "id": "id-6",
+              "name": "Audio",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.suggested_audio }}"
+            },
+            {
+              "id": "id-7",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '').trim()).location }}"
+            },
+            {
+              "id": "id-8",
+              "name": "Overlay",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '').trim()).reel_overlay }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7068b8a-63e8-491b-bc47-049b298ec437",
+      "name": "Format video Data (Carousel)",
+      "position": [
+        2560,
+        2112
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"path\": $('Loop Over Files (Carousel)').item.json.preview_image_id || $('Loop Over Files (Carousel)').item.json.id } }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "e59d1e5e-b060-49dc-b5df-5f74f1045081",
+      "name": "Create New Share Link (Carousel)",
+      "position": [
+        1440,
+        1888
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.links && $json.links.length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            },
+            {
+              "id": "a21b2e1d-236e-431b-a792-d4658c30e325",
+              "leftValue": "={{ $json.links[0].url }}",
+              "operator": {
+                "operation": "notContains",
+                "type": "string"
+              },
+              "rightValue": "/fo/"
+            }
+          ],
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "60c22f85-7a28-4a6e-abff-e57018923bef",
+      "name": "Check if Link Exists (Carousel)",
+      "position": [
+        1216,
+        2080
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.contentType === 'carousel' || $json.contentType === 'feed' || $json.fileName.toLowerCase().match(/\\.(jpg|jpeg|png|webp|heic)$/) !== null }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2112,
+        2080
+      ],
+      "id": "d67e630f-6d10-4ed3-93fb-2fca0f0452c7",
+      "name": "If image or video (Carousel)"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "models/gemini-2.0-flash",
+          "mode": "list",
+          "value": "models/gemini-2.0-flash"
+        },
+        "text": "=**Analyze the attached video for an Instagram reel using the following parameters:**\n\n#1. Core Context**\n\n*Model Age:** `{{ $('On form submission').first().json.age }}`\n* **Model Tone:** `{{ $('On form submission').first().json['model tone'] }}`\n\n#2. Additional Context**\n\n* **Niche & Backstory:** `{{ $('On form submission').first().json['Niche and backstory'] }}`\n* **Target Audience:** `{{ $('On form submission').first().json['Model target audience'] }}`\n* **Location/Country:** `{{ $('On form submission').first().json['Country and location'] }}`\n* **File Format:** `{{ $('Loop Over Files (Carousel)').item.json.content_type }}`\n* **Assigned Audio:** `{{ $('Loop Over Files (Carousel)').item.json.suggested_audio }}`\n\n---\n\n#3. Content Style**\n\n> **Persona:** Write like a mega-influencer.\n> **Formatting:** Use lowercase only, 1-2 lines maximum.\n> **Vibe:** Teasing and confident.\n> **Engagement:** Talk directly to \"you.\" No hashtags.\n\n---\n\n#4. Mandatory Rules\n\n1.Audio:Output the **ASSIGNED AUDIO** exactly as provided.\n2.Reel Overlay:If the format is a **Reel**, write a high-impact hook.\nLogic Prioritize the visual content of the image first. Only factor in the Target Audience and Location if the image itself lacks sufficient context for a hook.\n\n\n3.Caption:Visual First,The current image takes precedence. Analyze what you see to generate the caption.\n*The caption must align with the **Model Tone** and model age.\nfor additional Context Use the Target Audience, niche and Location only as secondary guidance; the caption does not always have to explicitly mention them.\n\n\n4.Location Tag: Output a REAL physical location.\nIf the background shows a restaurant, shop, or church, identify a specific real-world equivalent in the provided city/country. Look for logos or landmarks in the image to be as specific as possible.\n\n\n\n---\n\n### **5. Output Format**\n\n**Output JSON only:**\n\n```json\n{\n  \"caption\": \"...\",\n  \"audio_suggestion\": \"...\",\n  \"location\": \"...\",\n  \"reel_overlay\": \"...\"\n}",
+        "videoUrls": "={{ $('Extract Share URL (Carousel)').first().json.shareUrl.trim().replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('dl=0', '').replace('raw=1', '') }}",
+        "options": {}
+      },
+      "id": "20e772fd-d77b-4fc8-8705-69e77a735800",
+      "name": "Analyze video (Carousel)",
+      "position": [
+        2336,
+        2112
+      ],
+      "retryOnFail": true,
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rDqKcFMOHkZHuud4",
+          "name": "johnapikey"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "dcb054e3-6a51-48b3-ab39-dbce6ea63e32",
+              "name": "Caption",
+              "type": "string",
+              "value": "=Rest Day - No Content Scheduled"
+            },
+            {
+              "id": "f5c509bb-3173-405e-a6f0-e1f785744d9a",
+              "name": "Audio",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "d24e4fce-f094-463d-9ad5-dd5ba5aa3194",
+              "name": "Location",
+              "type": "string",
+              "value": "=N/A"
+            },
+            {
+              "id": "2025c349-f258-4dd4-bc04-2eec4d622eef",
+              "name": "Overlay",
+              "type": "string",
+              "value": "=N/A"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "74a6b9da-18dd-42d2-aaa9-845a470a7b38",
+      "name": "restday (Carousel)",
+      "position": [
+        2560,
+        1728
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3d257101-594c-4439-ad81-bf56531fdab1",
+              "leftValue": "={{ $json.plan_time }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "N/A"
+            }
+          ],
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "01ab5117-1eb3-4454-8111-1850d83dedb9",
+      "name": "If1 (Carousel)",
+      "position": [
+        768,
+        2016
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-flash-preview"
+        },
+        "text": "=**Analyze the attached image for an Instagram post using the following parameters:**\n\n#1. Core Context**\n\n*Model Age:** `{{ $('On form submission').first().json.age }}`\n* **Model Tone:** `{{ $('On form submission').first().json['model tone'] }}`\n\n#2. Additional Context**\n\n* **Niche & Backstory:** `{{ $('On form submission').first().json['Niche and backstory'] }}`\n* **Target Audience:** `{{ $('On form submission').first().json['Model target audience'] }}`\n* **Location/Country:** `{{ $('On form submission').first().json['Country and location'] }}`\n* **File Format:** `{{ $('Loop Over Files (Carousel)').item.json.content_type }}`\n* **Assigned Audio:** `{{ $('Loop Over Files (Carousel)').item.json.suggested_audio }}`\n\n---\n\n#3. Content Style**\n\n> **Persona:** Write like a mega-influencer.\n> **Formatting:** Use lowercase only, 1-2 lines maximum.\n> **Vibe:** Teasing and confident.\n> **Engagement:** Talk directly to \"you.\" No hashtags.\n\n---\n\n#4. Mandatory Rules\n\n1.Audio:Output the **ASSIGNED AUDIO** exactly as provided.\n2.Reel Overlay:If the format is a **Reel**, write a high-impact hook.\nIf it is a **Feed** post, output `N/A`.\n\n\n3.Caption:Visual First,The current image takes precedence. Analyze what you see to generate the caption.\n*The caption must align with the **Model Tone** and model age.\nfor additional Context Use the Target Audience, niche and Location only as secondary guidance; the caption does not always have to explicitly mention them.\n\n\n4.Location Tag: Output a REAL physical location.\nIf the background shows a restaurant, shop, or church, identify a specific real-world equivalent in the provided city/country. Look for logos or landmarks in the image to be as specific as possible.\n\n\n\n---\n\n### **5. Output Format**\n\n**Output JSON only:**\n\n```json\n{\n  \"caption\": \"...\",\n  \"audio_suggestion\": \"...\",\n  \"location\": \"...\",\n  \"reel_overlay\": \"...\"\n}",
+        "imageUrls": "={{ $('Extract Share URL (Carousel)').first().json.shareUrl.trim().replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('dl=0', '').replace('raw=1', '') }}",
+        "options": {}
+      },
+      "id": "9e6d32ec-6dc4-45ea-8a17-d5c67ceb7c7e",
+      "name": "Analyze Image with Gemini (Carousel)",
+      "position": [
+        2336,
+        1920
+      ],
+      "retryOnFail": true,
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rDqKcFMOHkZHuud4",
+          "name": "johnapikey"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').first().json.Email }}",
+        "subject": "AI Content Plan is Ready! \ud83d\ude80",
+        "message": "=Hey {{ $('On form submission').first().json[\"what's your model name\"] }}'s,AI content plan is complete.  We have your media and organized and scheduled based on the \"{{ $('On form submission').first().json[\"model tone\"] }}\" tone you selected.  \ud83d\udcc2 **Access your Content Planner here:** {{ $('On form submission').first().json[\"google sheets url\"] }}  Ensure posting!",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "executeOnce": true,
+      "id": "9edde4ab-c28f-4599-bce2-ba4aa4b4773a",
+      "name": "Send a done notifying message (Carousel)",
+      "position": [
+        992,
+        1552
+      ],
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "webhookId": "17972ecf-2d5f-459d-a774-b432557d571f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1z0oGc9mAfkQtj3K",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_day }}"
+            },
+            {
+              "id": "id-2",
+              "name": "Time",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_time }}"
+            },
+            {
+              "id": "id-4",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "={{ $('Extract Share URL (Carousel)').first().json.shareUrl }}"
+            },
+            {
+              "id": "id-5",
+              "name": "Caption",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '').trim()).caption }}"
+            },
+            {
+              "id": "id-6",
+              "name": "Audio",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.suggested_audio }}"
+            },
+            {
+              "id": "id-7",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '').trim()).location }}"
+            },
+            {
+              "id": "id-8",
+              "name": "Overlay",
+              "type": "string",
+              "value": "=N/A"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "59ada72b-a48b-445e-a350-63ef2f11d95e",
+      "name": "Format Data for Sheets (Carousel)",
+      "position": [
+        2784,
+        1984
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/list_shared_links",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').first().json.access_token }}"
+            },
+            {
+              "name": "Dropbox-API-Path-Root",
+              "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"path\": \"{{ $json.preview_image_id ? $json.preview_image_id : $json.id }}\",\n  \"direct_only\": true\n}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ba28b561-cde0-47fb-932b-2b9ebdf10c25",
+      "name": "Dropbox auth passby (Carousel)",
+      "position": [
+        992,
+        2080
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "67215795-0620-42c5-9c27-c990e1940637",
+      "name": "Loop Over Files (Carousel)",
+      "position": [
+        544,
+        1920
+      ],
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "jsCode": "// --- CONFIGURATION ---\nconst warmUpConfig = [\n  { posts: 0 }, { posts: 0 }, { posts: 0 }, \n  { posts: 1, type: 'feed' }, { posts: 0 }, { posts: 1, type: 'feed' }, { posts: 0 }, \n  { posts: 1, type: 'feed' }, { posts: 0 }, { posts: 1, type: 'feed' }, \n  { posts: 1, type: 'reel' }, { posts: 1, type: 'reel' }, \n  { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }, { posts: 2, type: 'reel' }\n];\nconst regularDailyPosts = 3;\n\n// --- AUDIO ---\nlet audioList = [];\ntry {\n  const musicNode = $('format music library').first();\n  let rawText = '';\n  if (musicNode.json.content && musicNode.json.content.parts) {\n    rawText = musicNode.json.content.parts[0].text;\n  } else if (musicNode.json.output) {\n    rawText = musicNode.json.output;\n  } else if (musicNode.json.text) {\n    rawText = musicNode.json.text;\n  } else {\n    rawText = JSON.stringify(musicNode.json);\n  }\n  const match = rawText.match(/\\[[\\s\\S]*\\]/);\n  if (match) {\n    audioList = JSON.parse(match[0]);\n  }\n} catch (e) {\n  audioList = ['Trending Audio'];\n}\n\nlet audioIdx = 0;\nfunction getNextSong() {\n  if (!audioList || audioList.length === 0) return 'N/A';\n  const song = audioList[audioIdx % audioList.length];\n  audioIdx++;\n  if (typeof song === 'string') return song;\n  if (typeof song === 'object' && song !== null) return song.title || Object.values(song).join(' - ');\n  return String(song);\n}\n\n// --- FILE POOLS ---\n// IMPORTANT: Split Out nests the entry data under \"entries\" key\n// So each item.json looks like: { entries: { .tag, name, path_display, id, ... }, has_carousels, ... }\nconst allFiles = $input.all();\nconst feedPool = [];\nconst reelPool = [];\nconst carousels = {};\n\nfor (const item of allFiles) {\n  // Entry data is nested under item.json.entries (the field name used by Split Out)\n  const fd = item.json.entries || item.json;\n  const pathLow = (fd.path_display || fd.path_lower || '').toLowerCase();\n  const nameLow = (fd.name || '').toLowerCase();\n  const tag = fd['.tag'] || '';\n\n  // Skip non-carousel folders\n  if (tag === 'folder' && !nameLow.includes('carousel')) continue;\n\n  if (pathLow.includes('ig reel') || pathLow.includes('ig_reel') || pathLow.includes('/reels')) {\n    if (nameLow.match(/\\.(mp4|mov|m4v|webm)$/)) {\n      reelPool.push(fd);\n    }\n  } else if (pathLow.includes('ig post') || pathLow.includes('ig_post') || pathLow.includes('/feed')) {\n    if (pathLow.includes('carousel')) {\n      // Extract carousel folder path\n      const folderPathMatch = (fd.path_display || '').match(/(.*\\/carousel_[^/]*)/i);\n      if (folderPathMatch) {\n        const folderPath = folderPathMatch[1];\n        if (!carousels[folderPath]) carousels[folderPath] = { items: [], folderData: null };\n        if (tag === 'folder') {\n          carousels[folderPath].folderData = fd;\n        } else if (nameLow.match(/\\.(jpg|jpeg|png|webp|heic)$/)) {\n          carousels[folderPath].items.push(fd);\n        }\n      }\n    } else {\n      // Regular feed images (non-carousel)\n      if (tag !== 'folder' && nameLow.match(/\\.(jpg|jpeg|png|webp|heic)$/)) {\n        feedPool.push(fd);\n      }\n    }\n  }\n}\n\n// Add carousel folders to feedPool as single scheduled items\nfor (const path in carousels) {\n  const c = carousels[path];\n  if (c.items.length > 0) {\n    c.items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));\n    const folderData = c.folderData || { name: path.split('/').pop(), path_display: path, id: c.items[0].id };\n    feedPool.push({\n      name: folderData.name,\n      path_display: folderData.path_display,\n      id: folderData.id,\n      content_type: 'carousel',\n      preview_image_id: c.items[0].id,\n      '.tag': 'carousel'\n    });\n  }\n}\n\n// --- SCHEDULING ---\nconst out = [];\nlet day = 1;\n\nfunction calcTime(slot, total) {\n  if (total === 1) return '12:00 PM';\n  if (total === 2) return slot === 0 ? '10:00 AM' : '6:00 PM';\n  return slot === 0 ? '9:00 AM' : (slot === 1 ? '1:00 PM' : '5:00 PM');\n}\n\nfunction mkPost(fd, d, t, typ) {\n  return { json: {\n    name: fd.name,\n    path_display: fd.path_display,\n    id: fd.id,\n    preview_image_id: fd.preview_image_id || null,\n    fileName: fd.name,\n    plan_day: d,\n    plan_time: t,\n    content_type: typ,\n    suggested_audio: getNextSong()\n  }};\n}\n\n// Warmup phase\nfor (const dc of warmUpConfig) {\n  if (dc.posts === 0) {\n    out.push({ json: { plan_day: day, plan_time: 'N/A', fileName: 'Rest Day', id: 'REST', suggested_audio: 'N/A' }});\n  } else {\n    for (let i = 0; i < dc.posts; i++) {\n      let fd = dc.type === 'feed' ? feedPool.shift() : reelPool.shift();\n      if (!fd) fd = dc.type === 'feed' ? reelPool.shift() : feedPool.shift();\n      if (fd) {\n        let typ = fd.content_type === 'carousel' ? 'carousel' : dc.type;\n        out.push(mkPost(fd, day, calcTime(i, dc.posts), typ));\n      } else {\n        out.push({ json: { plan_day: day, plan_time: 'N/A', fileName: 'No content available', id: 'EMPTY', suggested_audio: 'N/A' }});\n      }\n    }\n  }\n  day++;\n}\n\n// Regular phase - 3 posts per day until content runs out\nwhile (feedPool.length > 0 || reelPool.length > 0) {\n  for (let i = 0; i < regularDailyPosts; i++) {\n    let fd = (i === 0 || i === 2) ? (reelPool.shift() || feedPool.shift()) : (feedPool.shift() || reelPool.shift());\n    if (fd) {\n      let typ = fd.content_type === 'carousel' ? 'carousel' : (fd.name && fd.name.match(/\\.(mp4|mov|m4v|webm)$/i) ? 'reel' : 'feed');\n      out.push(mkPost(fd, day, calcTime(i, regularDailyPosts), typ));\n    }\n  }\n  day++;\n  if (day > 365) break; // safety\n}\n\nreturn out;"
+      },
+      "id": "54d282e1-2c0c-4c34-8dd8-871cc8b6d5d2",
+      "name": "Carousel Scheduler logic",
+      "position": [
+        320,
+        1920
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get scan result (IG Posts folder listing, recursive)\nconst scanResult = $input.first().json;\nconst igPostsEntries = scanResult.entries || [];\n\n// Check for carousels\nlet hasCarousels = false;\nconst debugMatches = [];\n\nfor (const entry of igPostsEntries) {\n  const nameLow = (entry.name || '').toLowerCase();\n  const pathLow = (entry.path_display || entry.path_lower || '').toLowerCase();\n  if (nameLow.includes('carousel') || pathLow.includes('carousel')) {\n    hasCarousels = true;\n    debugMatches.push(entry.name || entry.path_display);\n  }\n}\n\n// Get original listing data (first page - may only contain IG Reels)\nconst originalData = $('List Dropbox Files1').first().json;\nconst originalEntries = originalData.entries || [];\n\n// MERGE: combine original entries + IG Posts entries (dedup by id)\nconst seenIds = new Set();\nconst mergedEntries = [];\n\nfor (const e of originalEntries) {\n  if (e.id && !seenIds.has(e.id)) {\n    mergedEntries.push(e);\n    seenIds.add(e.id);\n  } else if (!e.id) {\n    mergedEntries.push(e);\n  }\n}\n\nfor (const e of igPostsEntries) {\n  if (e.id && !seenIds.has(e.id)) {\n    mergedEntries.push(e);\n    seenIds.add(e.id);\n  } else if (!e.id) {\n    mergedEntries.push(e);\n  }\n}\n\n// Return merged data with carousel flag\nconst result = {\n  entries: mergedEntries,\n  has_carousels: hasCarousels,\n  debug_matches: debugMatches,\n  total_merged: mergedEntries.length,\n  original_count: originalEntries.length,\n  ig_posts_count: igPostsEntries.length\n};\n\nreturn { json: result };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        2576
+      ],
+      "id": "d41bbbbe-db62-4cac-995c-1ee49ddeabda",
+      "name": "Detect Carousels"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/list_folder",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').item.json.access_token }}"
+            },
+            {
+              "name": "Dropbox-API-Path-Root",
+              "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"path\": \"/{{ $('clean up incoming dropbox url').first().json['dropbox url'] }}/IG Posts\",\n  \"recursive\": true\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "85590a7c-89b3-4801-abd0-d7ca6b724693",
+      "name": "Scan IG Posts Folder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -464,
+        2128
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-car",
+              "leftValue": "={{ $('Loop Over Files (Carousel)').item.json.content_type }}",
+              "rightValue": "carousel",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "963baeae-a148-4a22-b231-dc4670f8a0dd",
+      "name": "Is Carousel Post?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2560,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Refresh Token').first().json.access_token }}"
+            },
+            {
+              "name": "Dropbox-API-Path-Root",
+              "value": "{\".tag\": \"root\", \"root\": \"12356491473\"}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"path\": $('Loop Over Files (Carousel)').item.json.id } }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "cf71ccfa-20a7-416d-95c0-8a52cb7bf62f",
+      "name": "Create Folder Share Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2784,
+        1776
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc-1",
+              "name": "Day",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_day }}"
+            },
+            {
+              "id": "fc-2",
+              "name": "Time",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.plan_time }}"
+            },
+            {
+              "id": "fc-3",
+              "name": "Link To Content",
+              "type": "string",
+              "value": "={{ $('Create Folder Share Link').first().json.url ? $('Create Folder Share Link').first().json.url : ($('Create Folder Share Link').first().json.error ? $('Create Folder Share Link').first().json.error.shared_link_already_exists.metadata.url : 'N/A') }}"
+            },
+            {
+              "id": "fc-4",
+              "name": "Caption",
+              "type": "string",
+              "value": "={{ JSON.parse($('Analyze Image with Gemini (Carousel)').first().json.content.parts[0].text.replace(/```json|```/g, '').trim()).caption }}"
+            },
+            {
+              "id": "fc-5",
+              "name": "Audio",
+              "type": "string",
+              "value": "={{ $('Loop Over Files (Carousel)').item.json.suggested_audio }}"
+            },
+            {
+              "id": "fc-6",
+              "name": "Location",
+              "type": "string",
+              "value": "={{ JSON.parse($('Analyze Image with Gemini (Carousel)').first().json.content.parts[0].text.replace(/```json|```/g, '').trim()).location }}"
+            },
+            {
+              "id": "fc-7",
+              "name": "Overlay",
+              "type": "string",
+              "value": "=N/A"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1afa6552-a0b5-4640-9b4b-96940fbb84b7",
+      "name": "Format Carousel Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3008,
+        1776
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": " ",
+        "formDescription": "<div style=\"text-align: center;\">\n  <h2 style=\"color: #0077BE; margin: 0 0 10px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;\">\n    IE content-planner\n  </h2>\n\n  <p style=\"color: #555555; margin: 0; font-size: 14px; font-weight: 600;\">\n    drop path to dropbox folder and google sheet\n  </p>\n</div>",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "what's your model name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "dropbox url",
+              "placeholder": "folder path url",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "google sheets url",
+              "placeholder": "url here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "model tone",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "flirty and playful"
+                  },
+                  {
+                    "option": "mysterious and seductive"
+                  },
+                  {
+                    "option": "bold and confident"
+                  },
+                  {
+                    "option": "cute and bubbly"
+                  },
+                  {
+                    "option": "friendly and approachable"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "music vibes",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Trending POP"
+                  },
+                  {
+                    "option": "R&B sexy"
+                  },
+                  {
+                    "option": "Viral meme sounds"
+                  },
+                  {
+                    "option": "Lo-Fi/ chill"
+                  },
+                  {
+                    "option": "Edgy /alt"
+                  },
+                  {
+                    "option": "Upbeat /Dance"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Niche and backstory",
+              "placeholder": "What is your model's \"character\" or backstory? (e.g. fitness instructor, college student, aspiring actress)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model target audience",
+              "placeholder": "(e.g. US men 25-45)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "age",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country and location",
+              "placeholder": "Maimi USA?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "placeholder": "so we notify you when the plan is ready",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "you'd receive an email notification once the process is complete , a dropbox model folder can only be processed once"
+            }
+          }
+        }
+      },
+      "id": "ad68b54b-129c-4244-ae7a-5c6f130d851e",
+      "name": "On form submission",
+      "position": [
+        -2256,
+        2224
+      ],
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "webhookId": "5250b4f9-8190-42cf-b2ec-aaed6f179376"
+    }
+  ],
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Scheduler logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dropbox auth passby": {
+      "main": [
+        [
+          {
+            "node": "Check if Link Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Dropbox Files1": {
+      "main": [
+        [
+          {
+            "node": "Scan IG Posts Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh Token": {
+      "main": [
+        [
+          {
+            "node": "clean up incoming dropbox url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web search for current in use instagram audios": {
+      "main": [
+        [
+          {
+            "node": "format music library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduler logic": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clean up incoming dropbox url": {
+      "main": [
+        [
+          {
+            "node": "List Dropbox Files1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "restday": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "restday",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dropbox auth passby",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Files": {
+      "main": [
+        [
+          {
+            "node": "Log Processed Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "Format video Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Share URL": {
+      "main": [
+        [
+          {
+            "node": "If image or video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Share Link": {
+      "main": [
+        [
+          {
+            "node": "Extract Share URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Link Exists": {
+      "main": [
+        [
+          {
+            "node": "Extract Share URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create New Share Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Data for Sheets": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Format Data for Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format video Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format music library": {
+      "main": [
+        [
+          {
+            "node": "Refresh Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If image or video": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Processed Folder": {
+      "main": [
+        [
+          {
+            "node": "Send a done notifying message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Processed Folders": {
+      "main": [
+        [
+          {
+            "node": "If Already Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Already Processed": {
+      "main": [
+        [
+          {
+            "node": "Send Duplicate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "web search for current in use instagram audios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Carousels": {
+      "main": [
+        [
+          {
+            "node": "Split Out (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Share URL (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "If image or video (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Carousel Scheduler logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Google Sheets (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Processed Folder (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Send a done notifying message (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format video Data (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Share Link (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Extract Share URL (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Link Exists (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Extract Share URL (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create New Share Link (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If image or video (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image with Gemini (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze video (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Format video Data (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "restday (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1 (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "restday (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dropbox auth passby (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image with Gemini (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Is Carousel Post?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Data for Sheets (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dropbox auth passby (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Check if Link Exists (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Files (Carousel)": {
+      "main": [
+        [
+          {
+            "node": "Log Processed Folder (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1 (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carousel Scheduler logic": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Files (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Carousels": {
+      "main": [
+        [
+          {
+            "node": "Check for Carousels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan IG Posts Folder": {
+      "main": [
+        [
+          {
+            "node": "Detect Carousels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Carousel Post?": {
+      "main": [
+        [
+          {
+            "node": "Create Folder Share Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Data for Sheets (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Folder Share Link": {
+      "main": [
+        [
+          {
+            "node": "Format Carousel Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Carousel Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets (Carousel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Lookup Processed Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
